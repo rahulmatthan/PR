@@ -24,7 +24,7 @@ header{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;padding:9px 2
 .h:active,button.ttl:active{transform:translateY(1px)}.f{font:13px var(--sans);color:var(--red);margin-left:10px;opacity:0;transition:opacity .14s;white-space:nowrap}.h:hover .f,.ttl:hover .f,.h:focus-visible .f,.ttl:focus-visible .f{opacity:1}
 .pg{font:13px var(--sans);color:var(--faint);white-space:nowrap}.h .pg{margin-left:9px;font-style:normal}
 .x{cursor:pointer;border-radius:4px;transition:transform .16s var(--ease),box-shadow .16s,background .16s,opacity .14s}
-.b:not(.full)>.x{color:var(--soft);padding:5px 10px;margin-left:-10px}.x b{font-weight:500;color:var(--ink)}.no{margin-right:.14em}a.x{display:block;text-decoration:none}.go{color:var(--red)}
+.b:not(.full)>.x{color:var(--soft);padding:5px 10px;margin-left:-10px}.x b{font-weight:500;color:var(--ink)}.no{margin-right:.14em}a.x{display:block;text-decoration:none}.b.next{margin-top:26px}.go{color:var(--red)}
 /* a folded line lifts like the top of a pile; the pile is as deep as what is under it */
 .b:not(.full)>.x:hover{color:var(--ink);background:var(--sheet);transform:translateY(-1px);box-shadow:var(--pile)}
 .x:active{transform:translateY(1px) scale(.997)!important}
@@ -80,7 +80,7 @@ const D={"id": "", "t": "SEBI: responsible use of AI in the securities market", 
 const wc=s=>s?s.split(/\s+/).length:0,TOTAL=D.w,all=[];
 (function fix(n,p){n.up=p;if(!n.src)n.kids=n.kids.flatMap(k=>k.src&&k.kids.length?[k,...k.kids]:[k]);n.kids.forEach(k=>{if(k.src)k.kids=[]});all.push(n);n.kids.forEach(k=>fix(k,n))})(D,null);
 const leaves=n=>n.src?[n]:n.kids.flatMap(leaves),docs=n=>n.u?1:n.kids.reduce((a,k)=>a+docs(k),0),many=(k,w)=>k?k+" "+w+(k>1?"s, ":", "):"",groups=n=>n.src||n.u?[]:[n,...n.kids.flatMap(groups)],depth=n=>{let d=0;while(n.up){n=n.up;d++}return d};
-const pp=n=>n.p2>n.p?"pp. "+n.p+"–"+n.p2:"p. "+n.p,name=n=>/^\d+$/.test(n.id)?n.id+". "+n.t:/^\d/.test(n.id)?(n.id+" "+n.t).trim():n.t;
+const pp=n=>(n.s?n.s+", ":"")+(n.p2>n.p?"pp. "+n.p+"–"+n.p2:"p. "+n.p),name=n=>/^\d+$/.test(n.id)?n.id+". "+n.t:/^\d/.test(n.id)?(n.id+" "+n.t).trim():n.t;
 const label=(n,x="")=>{const s=name(n),m=s.match(/^[\d.]+\s/),f=document.createDocumentFragment();if(m)f.append(el("span","no",m[0]));f.append((m?s.slice(m[0].length):s)+x);return f};
 let open=new Set([D]),full=new Set(),past=[],run=0,pending=[];const P=$("#doc"),I=$("#in");
 const still=()=>document.hidden||matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -112,8 +112,8 @@ function draw(){settleAll();I.textContent="";all.forEach(n=>n.el=n.x=n.note=null
   if(open.has(c)){const h=el("button","h"+(d===1?" top":" d"+d));h.append(label(c),el("span","pg",pp(c)));head(c,h);c.el=h;I.append(h);w+=wc(c.t);put(c.kids);return}
   if(c.u){const e=el("div","b p1"),x=el("a","x doc"),p=el("div"),b=el("b"),web=c.u.includes("#page")?"":c.u.replace(/^https?:\/\/(www\.)?([^/]+).*/,"$2")+", ";x.href=c.u;x.target="_blank";x.rel="noopener";x.title="Opens the document in a new tab";b.append(label(c,". "));p.append(b,c.l+" ",el("span","pg",web+pp(c)+" "),el("span","go","↗"));x.append(p);w+=wc(c.t)+wc(c.l);e.append(x);e.node=x.node=c;c.el=e;c.x=x;I.append(e);return}
   const f=full.has(c),k=leaves(c).length,e=el("div","b"+(f?" full":"")+(k>6?" p3":k>1?" p2":" p1")),x=el("div","x");x.tabIndex=0;x.setAttribute("role","button");x.title=hint(c);
-  if(f){para(c,x);w+=wc(c.src)}else{const p=el("div");if(c.t&&c!==D){const b=el("b");b.append(label(c,". "));p.append(b);w+=wc(c.t)}p.append(c.l+" ",el("span","pg",c.src?pp(c):many(k,"paragraph")+many(docs(c),"document")+pp(c)));x.append(p);w+=wc(c.l)}
-  x.onclick=()=>{if(!String(getSelection()))grow(c)};x.onkeydown=v=>{if(v.key==="Enter")grow(c)};e.append(x);if(f)e.append(note(c));e.node=x.node=c;c.el=e;c.x=x;I.append(e)})})([D]);
+  if(f){para(c,x);w+=wc(c.src)}else{const p=el("div");if(c.t&&c!==D){const b=el("b");b.append(label(c,". "));p.append(b);w+=wc(c.t)}p.append(c.l+" ",el("span","pg",c.src?pp(c):(c.s?"":many(k,"paragraph")+many(docs(c),"document"))+pp(c)));x.append(p);w+=wc(c.l)}
+  x.onclick=()=>{if(!String(getSelection()))grow(c)};x.onkeydown=v=>{if(v.key==="Enter")grow(c)};e.append(x);if(f)e.append(note(c));e.node=x.node=c;c.el=e;c.x=x;if(d===1&&D.kids.some(b=>open.has(b)&&D.kids.indexOf(b)===D.kids.indexOf(c)-1))e.classList.add("next");I.append(e)})})([D]);
  const F=e=>e&&e.classList.contains("full");I.querySelectorAll(".full").forEach(e=>{e.classList.toggle("s0",!F(e.previousElementSibling));e.classList.toggle("s1",!F(e.nextElementSibling))});
  toc();$("#count").replaceChildren((w=Math.min(w,TOTAL)).toLocaleString("en-IN")+" of "+TOTAL.toLocaleString("en-IN")+" words, "+(w<115?"under a":"")+(w<115?"":"about ")+(w<115?"":Math.round(w/230))+" min");document.body.classList.toggle("one",!open.has(D));if(D.about&&open.has(D)){const a=el("div","about");a.innerHTML=D.about;I.append(a)}}
 // contents: where you are, and how much of each section is open
